@@ -54,9 +54,16 @@ client.on("interactionCreate", async (interaction) => {
       });
 
       try {
-        // Fetch the channel first, then get the guild
-        const channel = await client.channels.fetch(interaction.channelId);
-        const guild = channel.guild;
+        // Check if bot is installed in this guild
+        const guild = client.guilds.cache.get(interaction.guildId);
+        
+        if (!guild) {
+          await interaction.followUp({
+            content: "The bot needs to be added to this server to fetch members. User-install alone can't access member lists.",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
         
         // Fetch members
         await guild.members.fetch();
@@ -66,6 +73,17 @@ client.on("interactionCreate", async (interaction) => {
           .join("\n");
 
         const chunks = chunkText(allMembers);
+
+        // Get the channel to send messages
+        const channel = guild.channels.cache.get(interaction.channelId);
+        
+        if (!channel) {
+          await interaction.followUp({
+            content: "Cannot access this channel.",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
 
         // Send public messages
         await channel.send(`**Members in ${guild.name}:**\n${chunks[0]}`);
@@ -97,6 +115,17 @@ client.on("interactionCreate", async (interaction) => {
   if (!interaction.guildId) {
     await interaction.reply({
       content: "This command can only be used in a server, not in DMs.",
+      flags: MessageFlags.Ephemeral
+    });
+    return;
+  }
+
+  // Check if bot is installed in this guild (needed for member fetching)
+  const guildInstalled = client.guilds.cache.has(interaction.guildId);
+  
+  if (!guildInstalled) {
+    await interaction.reply({
+      content: "This command requires the bot to be added to this server (not just user-installed). Member lists can only be accessed when the bot is a server member.",
       flags: MessageFlags.Ephemeral
     });
     return;
