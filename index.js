@@ -54,19 +54,22 @@ client.on("interactionCreate", async (interaction) => {
       });
 
       try {
+        // Fetch the guild first
+        const guild = await client.guilds.fetch(interaction.guildId);
+        
         // Fetch members
-        await interaction.guild.members.fetch();
+        await guild.members.fetch();
 
-        const allMembers = interaction.guild.members.cache
+        const allMembers = guild.members.cache
           .map((m) => PREFIX + m.user.tag)
           .join("\n");
 
         const chunks = chunkText(allMembers);
 
         // Send public messages
-        const channel = await interaction.guild.channels.fetch(interaction.channelId);
+        const channel = await guild.channels.fetch(interaction.channelId);
 
-        await channel.send(`**Members in ${interaction.guild.name}:**\n${chunks[0]}`);
+        await channel.send(`**Members in ${guild.name}:**\n${chunks[0]}`);
 
         for (let i = 1; i < chunks.length; i++) {
           await channel.send(chunks[i]);
