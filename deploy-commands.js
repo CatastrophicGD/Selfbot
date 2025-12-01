@@ -2,21 +2,24 @@ import { REST, Routes, ApplicationCommandType, ApplicationCommandOptionType } fr
 import dotenv from "dotenv";
 dotenv.config();
 
+const userOptions = [];
+for (let i = 1; i <= 24; i++) {
+  userOptions.push({
+    name: `user${i}`,
+    description: `User ${i} to ping`,
+    type: ApplicationCommandOptionType.User,
+    required: i === 1
+  });
+}
+
 const commands = [
   {
     name: "ping",
-    description: "Ping a user",
+    description: "Ping up to 24 users at once",
     type: ApplicationCommandType.ChatInput,
-    integration_types: [1], // 1 = User Install only
-    contexts: [0, 1, 2], // 0 = Guild, 1 = Bot DM, 2 = Private Channel
-    options: [
-      {
-        name: "user",
-        description: "The user to ping",
-        type: ApplicationCommandOptionType.User,
-        required: true
-      }
-    ]
+    integration_types: [1],
+    contexts: [0, 1, 2],
+    options: userOptions
   }
 ];
 

@@ -21,19 +21,26 @@ client.on("interactionCreate", async (interaction) => {
   if (interaction.commandName !== "ping") return;
 
   try {
-    const user = interaction.options.getUser("user");
+    const users = [];
+    for (let i = 1; i <= 24; i++) {
+      const user = interaction.options.getUser(`user${i}`);
+      if (user) {
+        users.push(user);
+      }
+    }
     
-    if (!user) {
+    if (users.length === 0) {
       await interaction.reply({
-        content: "Please select a user to ping.",
+        content: "Please select at least one user to ping.",
         ephemeral: true
       });
       return;
     }
 
-    // Send a public message pinging the user
+    const pings = users.map(u => `<@${u.id}>`).join(" ");
+
     await interaction.reply({
-      content: `<@${user.id}>`
+      content: pings
     });
   } catch (err) {
     console.error("Error:", err);
