@@ -5,7 +5,8 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  EmbedBuilder
+  EmbedBuilder,
+  MessageFlags
 } from "discord.js";
 import dotenv from "dotenv";
 dotenv.config();
@@ -55,28 +56,28 @@ client.on("interactionCreate", async (interaction) => {
       .setStyle(ButtonStyle.Secondary)
   );
 
-  await interaction.reply({
+  const reply = await interaction.reply({
     embeds: [embed],
     components: [row],
-    ephemeral: true
+    flags: MessageFlags.Ephemeral,
+    fetchReply: true
   });
 
   const filter = (i) =>
     (i.customId === "confirm_list" || i.customId === "cancel_list") &&
     i.user.id === interaction.user.id;
 
-  const collector = interaction.channel.createMessageComponentCollector({
-    filter,
-    time: 60000
-  });
+  try {
+    const btn = await reply.awaitMessageComponent({
+      filter,
+      time: 60000
+    });
 
-  collector.on("collect", async (btn) => {
     if (btn.customId === "cancel_list") {
       await btn.update({
-        content: "❌ Cancelled.",
+        content: "Cancelled.",
         embeds: [],
-        components: [],
-        ephemeral: true
+        components: []
       });
       return;
     }
@@ -85,28 +86,36 @@ client.on("interactionCreate", async (interaction) => {
       await btn.update({
         content: "Fetching members...",
         embeds: [],
-        components: [],
-        ephemeral: true
+        components: []
       });
 
       // --- STEP 2: FETCH MEMBERS ---
       await interaction.guild.members.fetch();
 
       const allMembers = interaction.guild.members.cache
-        .map((m) => PREFIX + m.user.tag) // Added prefix here
+        .map((m) => PREFIX + m.user.tag)
         .join("\n");
 
       const chunks = chunkText(allMembers);
 
       // --- STEP 3: PUBLIC OUTPUT MESSAGES ---
+      const channel = await interaction.guild.channels.fetch(interaction.channelId);
 
-      await interaction.channel.send(`**Members in ${interaction.guild.name}:**\n${chunks[0]}`);
+      await channel.send(`**Members in ${interaction.guild.name}:**\n${chunks[0]}`);
 
       for (let i = 1; i < chunks.length; i++) {
-        await interaction.channel.send(chunks[i]);
+        await channel.send(chunks[i]);
       }
     }
-  });
+  } catch (err) {
+    if (err.code === "InteractionCollectorError") {
+      await interaction.editReply({
+        content: "Timed out.",
+        embeds: [],
+        components: []
+      });
+    }
+  }
 });
 
 client.login(process.env.TOKEN);
