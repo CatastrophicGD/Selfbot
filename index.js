@@ -35,7 +35,7 @@ function chunkText(text, size = 1900) {
 
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  if (interaction.commandName !== "listmembers") return;
+  if (interaction.commandName !== "ateveryone") return;
 
   // --- STEP 1: EPHEMERAL CONFIRMATION EMBED ---
 
