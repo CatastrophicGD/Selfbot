@@ -1,14 +1,22 @@
-import { REST, Routes, ApplicationCommandType } from "discord.js";
+import { REST, Routes, ApplicationCommandType, ApplicationCommandOptionType } from "discord.js";
 import dotenv from "dotenv";
 dotenv.config();
 
 const commands = [
   {
-    name: "ateveryone",
-    description: "@everyone ping from temu",
+    name: "ping",
+    description: "Ping a user",
     type: ApplicationCommandType.ChatInput,
-    integration_types: [0, 1], // 0 = Guild Install, 1 = User Install
-    contexts: [0, 1, 2] // 0 = Guild, 1 = Bot DM, 2 = Private Channel
+    integration_types: [1], // 1 = User Install only
+    contexts: [0, 1, 2], // 0 = Guild, 1 = Bot DM, 2 = Private Channel
+    options: [
+      {
+        name: "user",
+        description: "The user to ping",
+        type: ApplicationCommandOptionType.User,
+        required: true
+      }
+    ]
   }
 ];
 
