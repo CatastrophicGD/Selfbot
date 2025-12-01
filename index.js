@@ -54,12 +54,12 @@ client.on("interactionCreate", async (interaction) => {
       });
 
       try {
-        // Check if bot is installed in this guild
-        const guild = client.guilds.cache.get(interaction.guildId);
+        // Use interaction.guild directly
+        const guild = interaction.guild;
         
         if (!guild) {
           await interaction.followUp({
-            content: "The bot needs to be added to this server to fetch members. User-install alone can't access member lists.",
+            content: "Cannot access server data. Make sure the bot has proper permissions.",
             flags: MessageFlags.Ephemeral
           });
           return;
@@ -74,8 +74,8 @@ client.on("interactionCreate", async (interaction) => {
 
         const chunks = chunkText(allMembers);
 
-        // Get the channel to send messages
-        const channel = guild.channels.cache.get(interaction.channelId);
+        // Use interaction.channel directly
+        const channel = interaction.channel;
         
         if (!channel) {
           await interaction.followUp({
@@ -120,12 +120,10 @@ client.on("interactionCreate", async (interaction) => {
     return;
   }
 
-  // Check if bot is installed in this guild (needed for member fetching)
-  const guildInstalled = client.guilds.cache.has(interaction.guildId);
-  
-  if (!guildInstalled) {
+  // Check if we have guild access
+  if (!interaction.guild) {
     await interaction.reply({
-      content: "This command requires the bot to be added to this server (not just user-installed). Member lists can only be accessed when the bot is a server member.",
+      content: "Cannot access server data. The bot may need additional permissions in this server.",
       flags: MessageFlags.Ephemeral
     });
     return;
