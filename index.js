@@ -1,5 +1,6 @@
 import {
   Client,
+  Events,
   GatewayIntentBits,
   ActionRowBuilder,
   ButtonBuilder,
@@ -16,7 +17,7 @@ const client = new Client({
   ]
 });
 
-client.once("ready", () => {
+client.once(Events.ClientReady, () => {
   console.log(`Logged in as ${client.user.tag}`);
 });
 
