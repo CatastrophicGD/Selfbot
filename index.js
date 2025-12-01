@@ -54,8 +54,9 @@ client.on("interactionCreate", async (interaction) => {
       });
 
       try {
-        // Fetch the guild first
-        const guild = await client.guilds.fetch(interaction.guildId);
+        // Fetch the channel first, then get the guild
+        const channel = await client.channels.fetch(interaction.channelId);
+        const guild = channel.guild;
         
         // Fetch members
         await guild.members.fetch();
@@ -67,8 +68,6 @@ client.on("interactionCreate", async (interaction) => {
         const chunks = chunkText(allMembers);
 
         // Send public messages
-        const channel = await guild.channels.fetch(interaction.channelId);
-
         await channel.send(`**Members in ${guild.name}:**\n${chunks[0]}`);
 
         for (let i = 1; i < chunks.length; i++) {
@@ -93,6 +92,15 @@ client.on("interactionCreate", async (interaction) => {
   // Handle slash commands
   if (!interaction.isChatInputCommand()) return;
   if (interaction.commandName !== "ateveryone") return;
+
+  // Check if command is used in a server
+  if (!interaction.guildId) {
+    await interaction.reply({
+      content: "This command can only be used in a server, not in DMs.",
+      flags: MessageFlags.Ephemeral
+    });
+    return;
+  }
 
   const embed = new EmbedBuilder()
     .setTitle("@everyone?")
