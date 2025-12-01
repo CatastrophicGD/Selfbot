@@ -56,12 +56,13 @@ client.on("interactionCreate", async (interaction) => {
       .setStyle(ButtonStyle.Secondary)
   );
 
-  const reply = await interaction.reply({
+  const response = await interaction.reply({
     embeds: [embed],
     components: [row],
     flags: MessageFlags.Ephemeral,
-    fetchReply: true
+    withResponse: true
   });
+  const reply = response.resource.message;
 
   const filter = (i) =>
     (i.customId === "confirm_list" || i.customId === "cancel_list") &&
