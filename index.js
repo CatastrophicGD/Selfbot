@@ -53,22 +53,35 @@ client.on("interactionCreate", async (interaction) => {
         components: []
       });
 
-      // Fetch members
-      await interaction.guild.members.fetch();
+      try {
+        // Fetch members
+        await interaction.guild.members.fetch();
 
-      const allMembers = interaction.guild.members.cache
-        .map((m) => PREFIX + m.user.tag)
-        .join("\n");
+        const allMembers = interaction.guild.members.cache
+          .map((m) => PREFIX + m.user.tag)
+          .join("\n");
 
-      const chunks = chunkText(allMembers);
+        const chunks = chunkText(allMembers);
 
-      // Send public messages
-      const channel = await interaction.guild.channels.fetch(interaction.channelId);
+        // Send public messages
+        const channel = await interaction.guild.channels.fetch(interaction.channelId);
 
-      await channel.send(`**Members in ${interaction.guild.name}:**\n${chunks[0]}`);
+        await channel.send(`**Members in ${interaction.guild.name}:**\n${chunks[0]}`);
 
-      for (let i = 1; i < chunks.length; i++) {
-        await channel.send(chunks[i]);
+        for (let i = 1; i < chunks.length; i++) {
+          await channel.send(chunks[i]);
+        }
+
+        await interaction.followUp({
+          content: "Done!",
+          flags: MessageFlags.Ephemeral
+        });
+      } catch (err) {
+        console.error("Error fetching/sending members:", err);
+        await interaction.followUp({
+          content: `Error: ${err.message}`,
+          flags: MessageFlags.Ephemeral
+        });
       }
     }
     return;
