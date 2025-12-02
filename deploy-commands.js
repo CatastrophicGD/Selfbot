@@ -20,6 +20,21 @@ const commands = [
     integration_types: [1],
     contexts: [0, 1, 2],
     options: userOptions
+  },
+  {
+    name: "msg",
+    description: "Send a custom message",
+    type: ApplicationCommandType.ChatInput,
+    integration_types: [1],
+    contexts: [0, 1, 2],
+    options: [
+      {
+        name: "message",
+        description: "The message to send",
+        type: ApplicationCommandOptionType.String,
+        required: true
+      }
+    ]
   }
 ];
 
