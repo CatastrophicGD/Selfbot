@@ -35,6 +35,21 @@ const commands = [
         required: true
       }
     ]
+  },
+  {
+    name: "spam",
+    description: "Send a message 5 times (repeatable)",
+    type: ApplicationCommandType.ChatInput,
+    integration_types: [1],
+    contexts: [0, 1, 2],
+    options: [
+      {
+        name: "message",
+        description: "The message to spam",
+        type: ApplicationCommandOptionType.String,
+        required: true
+      }
+    ]
   }
 ];
 

@@ -23,6 +23,7 @@ client.once(Events.ClientReady, () => {
 
 const pendingPings = new Map();
 const pendingMessages = new Map();
+const pendingSpam = new Map();
 
 client.on("interactionCreate", async (interaction) => {
   if (interaction.isButton()) {
@@ -94,6 +95,36 @@ client.on("interactionCreate", async (interaction) => {
       });
 
       pendingMessages.delete(interaction.message.id);
+    }
+
+    if (interaction.customId === "cancel_spam") {
+      await interaction.update({
+        content: "Cancelled.",
+        embeds: [],
+        components: []
+      });
+      pendingSpam.delete(interaction.message.id);
+      return;
+    }
+
+    if (interaction.customId === "confirm_spam") {
+      const message = pendingSpam.get(interaction.message.id);
+      
+      if (!message) {
+        await interaction.reply({
+          content: "Session expired. Please use the command again.",
+          flags: MessageFlags.Ephemeral
+        });
+        return;
+      }
+
+      await interaction.deferUpdate();
+
+      for (let i = 0; i < 5; i++) {
+        await interaction.followUp({
+          content: message
+        });
+      }
     }
     return;
   }
@@ -198,6 +229,56 @@ client.on("interactionCreate", async (interaction) => {
       setTimeout(() => {
         pendingMessages.delete(reply.resource.message.id);
       }, 60000);
+
+    } catch (err) {
+      console.error("Error:", err);
+      await interaction.reply({
+        content: `Error: ${err.message}`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
+  }
+
+  if (interaction.commandName === "spam") {
+    try {
+      const message = interaction.options.getString("message");
+      
+      if (!message) {
+        await interaction.reply({
+          content: "Please provide a message.",
+          flags: MessageFlags.Ephemeral
+        });
+        return;
+      }
+
+      const embed = new EmbedBuilder()
+        .setTitle("Spam message?")
+        .setDescription(`Click confirm to send 5 messages.\n\nYou can click multiple times to spam more.`)
+        .setColor("Orange");
+
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("confirm_spam")
+          .setLabel("Confirm")
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId("cancel_spam")
+          .setLabel("Cancel")
+          .setStyle(ButtonStyle.Secondary)
+      );
+
+      const reply = await interaction.reply({
+        embeds: [embed],
+        components: [row],
+        flags: MessageFlags.Ephemeral,
+        withResponse: true
+      });
+
+      pendingSpam.set(reply.resource.message.id, message);
+
+      setTimeout(() => {
+        pendingSpam.delete(reply.resource.message.id);
+      }, 300000);
 
     } catch (err) {
       console.error("Error:", err);
